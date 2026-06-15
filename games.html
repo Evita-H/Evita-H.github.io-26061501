@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>小朋友遊戲樂園</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Segoe UI','Microsoft JhengHei',sans-serif;
+  background:linear-gradient(135deg,#fce4ec 0%,#e3f2fd 50%,#fff8e1 100%);
+  min-height:100vh;overflow-x:hidden;
+}
+.page{
+  display:none;flex-direction:column;align-items:center;justify-content:flex-start;
+  min-height:100vh;padding:20px;width:100%;max-width:600px;margin:0 auto;
+}
+.page.active{display:flex;}
+
+/* Home */
+.home-title{font-size:2.4em;margin:30px 0 10px;text-align:center;color:#5d4037;}
+.home-sub{font-size:1.1em;color:#8d6e63;margin-bottom:30px;text-align:center;}
+.game-btn{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  width:100%;max-width:400px;padding:24px;margin:8px 0;
+  font-size:1.6em;font-weight:bold;border:none;border-radius:24px;
+  cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 12px rgba(0,0,0,.12);
+}
+.game-btn:active{transform:scale(.94);}
+.game-btn:nth-child(1){background:#ffab91;color:#3e2723;}
+.game-btn:nth-child(2){background:#a5d6a7;color:#1b5e20;}
+.game-btn:nth-child(3){background:#90caf9;color:#0d47a1;}
+
+/* Game header */
+.game-header{
+  width:100%;display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0 16px;position:relative;
+}
+.game-title{font-size:1.5em;font-weight:bold;color:#5d4037;}
+.back-btn{
+  background:#ef9a9a;border:none;border-radius:16px;padding:10px 18px;
+  font-size:1em;font-weight:bold;color:#4a1a1a;cursor:pointer;
+  transition:transform .1s;box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+.back-btn:active{transform:scale(.92);}
+
+/* Memory game */
+.memory-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  width:100%;max-width:420px;margin:10px 0 20px;
+}
+.memory-card{
+  aspect-ratio:1;border-radius:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.8em;transition:transform .3s ease;position:relative;
+  transform-style:preserve-3d;min-height:80px;
+}
+.memory-card .card-face{
+  position:absolute;top:0;left:0;width:100%;height:100%;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  backface-visibility:hidden;transition:transform .4s ease;
+  font-size:1.4em;
+}
+.memory-card .card-front{
+  background:linear-gradient(145deg,#b39ddb,#9575cd);
+  transform:rotateY(0deg);box-shadow:0 3px 10px rgba(0,0,0,.1);
+}
+.memory-card .card-back{
+  transform:rotateY(180deg);font-size:2.2em;
+}
+.memory-card.flipped .card-front{transform:rotateY(180deg);}
+.memory-card.flipped .card-back{transform:rotateY(0deg);}
+.memory-card.matched{opacity:.7;pointer-events:none;}
+.memory-card.matched .card-back{transform:rotateY(0deg);}
+.memory-card.matched .card-front{transform:rotateY(180deg);}
+.memory-card .card-back{padding:0;box-shadow:0 3px 10px rgba(0,0,0,.08);}
+
+/* Counting game */
+.count-area{
+  background:rgba(255,255,255,.7);border-radius:28px;padding:30px;
+  width:100%;max-width:400px;text-align:center;margin:10px 0 20px;
+  box-shadow:0 4px 16px rgba(0,0,0,.06);
+}
+.count-question{font-size:2em;color:#5d4037;margin-bottom:16px;}
+.count-animals{font-size:3.8em;letter-spacing:8px;margin:12px 0;min-height:1.4em;line-height:1.4;}
+.count-options{
+  display:flex;justify-content:center;gap:14px;flex-wrap:wrap;
+}
+.count-opt{
+  width:80px;height:80px;border-radius:50%;border:4px solid transparent;
+  font-size:2em;font-weight:bold;cursor:pointer;
+  transition:all .15s;box-shadow:0 3px 10px rgba(0,0,0,.1);
+}
+.count-opt:active{transform:scale(.88);}
+.count-opt:nth-child(1){background:#ffccbc;color:#bf360c;}
+.count-opt:nth-child(2){background:#c8e6c9;color:#1b5e20;}
+.count-opt:nth-child(3){background:#bbdefb;color:#0d47a1;}
+.count-score{font-size:1.1em;color:#8d6e63;margin-top:16px;}
+.count-round{font-size:1em;color:#a1887f;}
+
+/* Shape game */
+.shape-area{
+  background:rgba(255,255,255,.7);border-radius:28px;padding:30px;
+  width:100%;max-width:400px;text-align:center;margin:10px 0 20px;
+  box-shadow:0 4px 16px rgba(0,0,0,.06);
+}
+.shape-target-label{font-size:1.4em;color:#5d4037;margin-bottom:10px;}
+.shape-target{font-size:5em;margin:10px 0 24px;display:block;line-height:1.2;}
+.shape-options{
+  display:flex;justify-content:center;gap:12px;flex-wrap:wrap;
+}
+.shape-opt{
+  width:90px;height:90px;border-radius:20px;border:none;
+  font-size:2.8em;cursor:pointer;background:#fff;
+  transition:all .13s;box-shadow:0 3px 10px rgba(0,0,0,.1);
+  display:flex;align-items:center;justify-content:center;
+}
+.shape-opt:active{transform:scale(.85);}
+
+/* Feedback popup */
+.feedback{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+  background:rgba(255,255,255,.96);padding:30px 50px;border-radius:28px;
+  box-shadow:0 8px 40px rgba(0,0,0,.18);z-index:200;
+  text-align:center;font-size:2em;font-weight:bold;pointer-events:none;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.feedback.show{transform:translate(-50%,-50%) scale(1);}
+.feedback.wrong{color:#e53935;}
+.feedback.correct{color:#43a047;}
+.feedback .sub{font-size:.5em;font-weight:normal;color:#8d6e63;margin-top:6px;}
+
+/* Celebration overlay */
+.celebration-overlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.45);z-index:100;
+}
+.celebration-overlay.show{display:flex;}
+.celebration-box{
+  background:white;border-radius:32px;padding:40px 48px;
+  text-align:center;max-width:90%;animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 12px 50px rgba(0,0,0,.2);
+}
+.celebration-box .emoji-big{font-size:4em;}
+.celebration-box .msg{font-size:2em;font-weight:bold;color:#5d4037;margin:12px 0;}
+.celebration-box .sub{font-size:1.1em;color:#8d6e63;margin-bottom:20px;}
+.celebration-box .ok-btn{
+  background:#ffab91;border:none;border-radius:20px;padding:14px 40px;
+  font-size:1.3em;font-weight:bold;color:#3e2723;cursor:pointer;
+  box-shadow:0 3px 12px rgba(0,0,0,.1);transition:transform .1s;
+}
+.celebration-box .ok-btn:active{transform:scale(.92);}
+
+/* Confetti */
+.confetti-container{
+  position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:101;overflow:hidden;
+}
+.confetti-piece{
+  position:absolute;top:-10px;width:10px;height:10px;border-radius:2px;
+  animation:confettiFall linear forwards;
+}
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1;}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0;}
+}
+@keyframes popIn{
+  0%{transform:scale(.5);opacity:0;}
+  100%{transform:scale(1);opacity:1;}
+}
+
+/* Star reward on correct answer */
+.star-burst{
+  position:fixed;pointer-events:none;z-index:300;font-size:2.2em;
+  animation:starBurst .8s ease-out forwards;
+}
+@keyframes starBurst{
+  0%{opacity:1;transform:translateY(0) scale(1) rotate(0deg);}
+  100%{opacity:0;transform:translateY(-120px) scale(1.8) rotate(180deg);}
+}
+
+/* Utils */
+.score-display{font-size:1.2em;color:#8d6e63;margin-top:8px;}
+.mb-10{margin-bottom:10px;}
+.mt-10{margin-top:10px;}
+@media(max-width:420px){
+  .memory-grid{gap:8px;}
+  .game-title{font-size:1.2em;}
+  .home-title{font-size:1.8em;}
+  .game-btn{font-size:1.3em;padding:18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HOME ===== -->
+<div id="page-home" class="page active">
+  <div class="home-title">🎮 小朋友遊戲樂園</div>
+  <div class="home-sub">選一個遊戲來玩吧！</div>
+  <button class="game-btn" onclick="showPage('memory')">🎨 顏色記憶</button>
+  <button class="game-btn" onclick="showPage('counting')">🔢 數數樂</button>
+  <button class="game-btn" onclick="showPage('shapes')">⭐ 形狀配對</button>
+  <div style="margin-top:20px;font-size:.9em;color:#bcaaa4;">點擊按鈕開始遊戲 🎉</div>
+</div>
+
+<!-- ===== MEMORY GAME ===== -->
+<div id="page-memory" class="page">
+  <div class="game-header">
+    <span class="game-title">🎨 顏色記憶</span>
+    <button class="back-btn" onclick="showPage('home')">🏠 返回首頁</button>
+  </div>
+  <div style="font-size:1em;color:#8d6e63;margin-bottom:6px;">找出相同的配對！</div>
+  <div class="score-display" id="memoryScore">配對：0 / 4</div>
+  <div class="memory-grid" id="memoryGrid"></div>
+  <button class="back-btn" style="background:#e0e0e0;color:#555;" onclick="initMemory()">🔄 重新開始</button>
+</div>
+
+<!-- ===== COUNTING GAME ===== -->
+<div id="page-counting" class="page">
+  <div class="game-header">
+    <span class="game-title">🔢 數數樂</span>
+    <button class="back-btn" onclick="showPage('home')">🏠 返回首頁</button>
+  </div>
+  <div class="count-area">
+    <div class="count-round" id="countRound">第 1 / 5 題</div>
+    <div class="count-question">數一數，有幾個？</div>
+    <div class="count-animals" id="countAnimals">🐱 🐱 🐱</div>
+    <div class="count-options" id="countOptions"></div>
+    <div class="count-score" id="countScore">答對：0 題 ⭐</div>
+  </div>
+  <button class="back-btn" style="background:#e0e0e0;color:#555;" onclick="initCounting()">🔄 重新開始</button>
+</div>
+
+<!-- ===== SHAPE GAME ===== -->
+<div id="page-shapes" class="page">
+  <div class="game-header">
+    <span class="game-title">⭐ 形狀配對</span>
+    <button class="back-btn" onclick="showPage('home')">🏠 返回首頁</button>
+  </div>
+  <div class="shape-area">
+    <div style="font-size:1em;color:#a1887f;margin-bottom:8px;" id="shapeRound">第 1 / 5 題</div>
+    <div class="shape-target-label">找出一樣的形狀：</div>
+    <span class="shape-target" id="shapeTarget">⭐</span>
+    <div class="shape-options" id="shapeOptions"></div>
+    <div class="score-display mt-10" id="shapeScore">答對：0 題 ⭐</div>
+  </div>
+  <button class="back-btn" style="background:#e0e0e0;color:#555;" onclick="initShapes()">🔄 重新開始</button>
+</div>
+
+<!-- ===== FEEDBACK POPUP ===== -->
+<div class="feedback" id="feedback"></div>
+
+<!-- ===== CELEBRATION ===== -->
+<div class="celebration-overlay" id="celebrationOverlay">
+  <div class="celebration-box">
+    <div class="emoji-big">🎉</div>
+    <div class="msg" id="celebMsg">太棒了！</div>
+    <div class="sub" id="celebSub">你完成了所有任務！</div>
+    <button class="ok-btn" onclick="closeCelebration()">👍 太好了！</button>
+  </div>
+</div>
+
+<script>
+// ===== PAGE NAVIGATION =====
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(id==='memory') initMemory();
+  if(id==='counting') initCounting();
+  if(id==='shapes') initShapes();
+}
+
+// ===== AUDIO =====
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+let audioCtx;
+function getAudioCtx(){
+  if(!audioCtx) audioCtx=new AudioCtx();
+  return audioCtx;
+}
+function playNote(freq,dur,type){
+  try{
+    const ctx=getAudioCtx(),o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type||'sine';o.frequency.value=freq;
+    g.gain.setValueAtTime(.25,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+    o.connect(g);g.connect(ctx.destination);
+    o.start(ctx.currentTime);o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+function playCorrect(){
+  playNote(523,0.12,'sine');setTimeout(()=>playNote(659,0.12,'sine'),100);
+  setTimeout(()=>playNote(784,0.18,'sine'),200);
+}
+function playWrong(){playNote(200,0.2,'sawtooth');}
+function playWin(){
+  [523,587,659,784,880,784,880].forEach((f,i)=>setTimeout(()=>playNote(f,0.15,'sine'),i*80));
+}
+
+// ===== FEEDBACK =====
+let feedbackTimer;
+function showFeedback(text,type){
+  clearTimeout(feedbackTimer);
+  const el=document.getElementById('feedback');
+  el.textContent=text;el.className='feedback show '+(type||'correct');
+  feedbackTimer=setTimeout(()=>el.classList.remove('show'),900);
+}
+
+// ===== STAR BURST =====
+function starBurst(x,y){
+  const emojis=['⭐','🌟','✨','💫','👏'];
+  for(let i=0;i<5;i++){
+    const s=document.createElement('div');s.className='star-burst';
+    s.textContent=emojis[i%emojis.length];
+    s.style.left=(x+Math.random()*60-30)+'px';s.style.top=(y+Math.random()*40-20)+'px';
+    s.style.animationDuration=(.5+Math.random()*.4)+'s';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1200);
+  }
+}
+
+// ===== CONFETTI =====
+function showConfetti(){confettiBurst();}
+function confettiBurst(){
+  const c=document.createElement('div');c.className='confetti-container';
+  const colors=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6b9d','#c084fc'];
+  for(let i=0;i<60;i++){
+    const p=document.createElement('div');p.className='confetti-piece';
+    p.style.left=Math.random()*100+'%';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.width=(6+Math.random()*8)+'px';p.style.height=(6+Math.random()*8)+'px';
+    p.style.borderRadius=Math.random()>.5?'50%':'2px';
+    p.style.animationDuration=(1.5+Math.random()*2)+'s';
+    p.style.animationDelay=Math.random()*.8+'s';
+    c.appendChild(p);
+  }
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),4000);
+}
+
+// ===== CELEBRATION =====
+let celebrationCallback=null;
+function showCelebration(msg,sub,cb){
+  celebrationCallback=cb||null;
+  document.getElementById('celebMsg').textContent=msg;
+  document.getElementById('celebSub').textContent=sub;
+  document.getElementById('celebrationOverlay').classList.add('show');
+  showConfetti();playWin();
+}
+function closeCelebration(){
+  document.getElementById('celebrationOverlay').classList.remove('show');
+  if(celebrationCallback){celebrationCallback();celebrationCallback=null;}
+}
+
+// =====================================================================
+// GAME 1: 顏色記憶
+// =====================================================================
+const MEMORY_EMOJIS=['🐱','🐶','🐰','🐼'];
+const MEMORY_COLORS=['#ffccbc','#d7ccc8','#f8bbd0','#c8e6c9'];
+let memoryCards=[],memoryFlipped=[],memoryMatched=0,memoryLocked=false;
+
+function initMemory(){
+  memoryMatched=0;memoryFlipped=[];memoryLocked=false;
+  document.getElementById('memoryScore').textContent='配對：0 / 4';
+  let pairs=[];
+  MEMORY_EMOJIS.forEach((e,i)=>{pairs.push({emoji:e,color:MEMORY_COLORS[i],id:i});pairs.push({emoji:e,color:MEMORY_COLORS[i],id:i});});
+  for(let i=pairs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pairs[i],pairs[j]]=[pairs[j],pairs[i]];}
+  memoryCards=pairs;
+  const grid=document.getElementById('memoryGrid');grid.innerHTML='';
+  pairs.forEach((p,i)=>{
+    const card=document.createElement('div');card.className='memory-card';card.dataset.idx=i;
+    const front=document.createElement('div');front.className='card-face card-front';front.textContent='❓';
+    const back=document.createElement('div');back.className='card-face card-back';back.textContent=p.emoji;
+    back.style.background=p.color;
+    card.appendChild(front);card.appendChild(back);
+    card.addEventListener('click',()=>flipCard(i));
+    grid.appendChild(card);
+  });
+}
+
+function flipCard(idx){
+  if(memoryLocked||memoryFlipped.includes(idx)) return;
+  const card=document.querySelectorAll('.memory-card')[idx];
+  if(card.classList.contains('matched')) return;
+  card.classList.add('flipped');memoryFlipped.push(idx);
+  if(memoryFlipped.length===2){
+    memoryLocked=true;
+    const a=memoryCards[memoryFlipped[0]],b=memoryCards[memoryFlipped[1]];
+    if(a.id===b.id){
+      memoryMatched++;playCorrect();
+      document.querySelectorAll('.memory-card')[memoryFlipped[0]].classList.add('matched');
+      document.querySelectorAll('.memory-card')[memoryFlipped[1]].classList.add('matched');
+      document.getElementById('memoryScore').textContent='配對：'+memoryMatched+' / 4';
+      const cr=document.querySelector('.memory-card').getBoundingClientRect();
+      starBurst(cr.left+cr.width/2,cr.top+cr.height/2);
+      memoryFlipped=[];memoryLocked=false;
+      if(memoryMatched===4) setTimeout(()=>showCelebration('🎉 你太棒了！','你找到了所有的配對！'),400);
+    }else{
+      playWrong();
+      setTimeout(()=>{
+        document.querySelectorAll('.memory-card')[memoryFlipped[0]].classList.remove('flipped');
+        document.querySelectorAll('.memory-card')[memoryFlipped[1]].classList.remove('flipped');
+        memoryFlipped=[];memoryLocked=false;
+      },700);
+    }
+  }
+}
+
+// =====================================================================
+// GAME 2: 數數樂
+// =====================================================================
+const COUNT_ANIMALS=['🐱','🐶','🐰','🐼','🐤','🐸','🐵','🦊'];
+let countRound=0,countCorrect=0,countAnswer=0;
+
+function initCounting(){
+  countRound=0;countCorrect=0;nextCountRound();
+}
+
+function nextCountRound(){
+  if(countRound>=5){
+    showCelebration('🎉 數數高手！','你答對了全部 '+countCorrect+' 題！',()=>{initCounting();showPage('counting');});
+    return;
+  }
+  countRound++;
+  const n=1+Math.floor(Math.random()*5);
+  countAnswer=n;
+  const animal=COUNT_ANIMALS[Math.floor(Math.random()*COUNT_ANIMALS.length)];
+  document.getElementById('countAnimals').textContent=Array(n).fill(animal).join(' ');
+  document.getElementById('countRound').textContent='第 '+countRound+' / 5 題';
+  document.getElementById('countScore').textContent='答對：'+countCorrect+' 題 ⭐';
+  const opts=document.getElementById('countOptions');opts.innerHTML='';
+  let answers=new Set();answers.add(n);
+  while(answers.size<3){let r=1+Math.floor(Math.random()*6);if(!answers.has(r))answers.add(r);}
+  let arr=[...answers];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  arr.forEach(v=>{
+    const btn=document.createElement('button');btn.className='count-opt';
+    btn.textContent=v;btn.addEventListener('click',()=>checkCount(v));
+    opts.appendChild(btn);
+  });
+}
+
+function checkCount(v){
+  if(v===countAnswer){
+    playCorrect();countCorrect++;
+    document.getElementById('countScore').textContent='答對：'+countCorrect+' 題 ⭐';
+    showFeedback('答對了！ 🌟','correct');
+    const cr=document.querySelector('.count-opt').getBoundingClientRect();
+    starBurst(cr.left+cr.width/2,cr.top+cr.height/2);
+    setTimeout(nextCountRound,1000);
+  }else{
+    playWrong();showFeedback('再試一次！ 💪','wrong');
+  }
+}
+
+// =====================================================================
+// GAME 3: 形狀配對
+// =====================================================================
+const SHAPES=[{emoji:'⭐',name:'星星'},{emoji:'❤️',name:'愛心'},{emoji:'🔷',name:'菱形'},{emoji:'⭕',name:'圓形'},{emoji:'🔺',name:'三角形'},{emoji:'🟩',name:'正方形'}];
+let shapeRound=0,shapeCorrect=0,shapeTarget=0;
+
+function initShapes(){
+  shapeRound=0;shapeCorrect=0;nextShapeRound();
+}
+
+function nextShapeRound(){
+  if(shapeRound>=5){
+    showCelebration('🎉 形狀達人！','你答對了全部 '+shapeCorrect+' 題！',()=>{initShapes();showPage('shapes');});
+    return;
+  }
+  shapeRound++;
+  shapeTarget=Math.floor(Math.random()*SHAPES.length);
+  document.getElementById('shapeTarget').textContent=SHAPES[shapeTarget].emoji;
+  document.getElementById('shapeRound').textContent='第 '+shapeRound+' / 5 題';
+  document.getElementById('shapeScore').textContent='答對：'+shapeCorrect+' 題 ⭐';
+  const opts=document.getElementById('shapeOptions');opts.innerHTML='';
+  let idxs=new Set();idxs.add(shapeTarget);
+  while(idxs.size<4){let r=Math.floor(Math.random()*SHAPES.length);if(!idxs.has(r))idxs.add(r);}
+  let arr=[...idxs];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  arr.forEach(i=>{
+    const btn=document.createElement('button');btn.className='shape-opt';
+    btn.textContent=SHAPES[i].emoji;
+    btn.addEventListener('click',()=>checkShape(i));
+    opts.appendChild(btn);
+  });
+}
+
+function checkShape(i){
+  if(i===shapeTarget){
+    playCorrect();shapeCorrect++;
+    document.getElementById('shapeScore').textContent='答對：'+shapeCorrect+' 題 ⭐';
+    showFeedback('答對了！ 🌟','correct');
+    const cr=document.querySelector('.shape-opt').getBoundingClientRect();
+    starBurst(cr.left+cr.width/2,cr.top+cr.height/2);
+    setTimeout(nextShapeRound,1000);
+  }else{
+    playWrong();showFeedback('再試一次！ 💪','wrong');
+  }
+}
+
+// ===== BOOT =====
+initMemory();
+</script>
+</body>
+</html>
